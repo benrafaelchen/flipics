@@ -174,7 +174,7 @@ export const Composer: React.FC<ComposerProps> = ({ onClose, onSuccess }) => {
         {step === 1 && !isCameraOpen && (
           <div className="text-center space-y-8 py-10">
             <button onClick={handleClose} className="absolute top-6 right-6 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors bg-black/5 dark:bg-white/5 w-10 h-10 rounded-xl flex items-center justify-center">×</button>
-            <h2 className="text-4xl font-black text-slate-900 dark:text-white uppercase tracking-tighter italic">Upload Image</h2>
+            <h2 className="text-4xl font-extrabold font-jakarta text-slate-900 dark:text-white uppercase tracking-tight">Upload Image</h2>
             <div className="grid grid-cols-2 gap-6">
               <div onClick={() => fileInputRef.current?.click()} className="group h-44 bg-black/5 dark:bg-white/5 rounded-3xl border border-black/10 dark:border-white/10 hover:border-purple-500 flex flex-col items-center justify-center cursor-pointer transition-all">
                 <div className="w-14 h-14 rounded-2xl bg-purple-600/10 flex items-center justify-center text-purple-600 mb-4"><svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" strokeWidth="2.5" /></svg></div>
@@ -191,7 +191,7 @@ export const Composer: React.FC<ComposerProps> = ({ onClose, onSuccess }) => {
 
         {isCameraOpen && (
           <div className="space-y-6 py-6 text-center">
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white uppercase italic">Take Photo</h2>
+            <h2 className="text-2xl font-extrabold font-jakarta text-slate-900 dark:text-white uppercase tracking-tight">Take Photo</h2>
             <div className="relative aspect-[4/5] bg-black rounded-3xl overflow-hidden shadow-2xl border border-white/10 mx-auto max-w-sm">
               <video ref={videoRef} autoPlay playsInline className="w-full h-full object-cover" />
               <div className="absolute inset-x-0 bottom-6 flex justify-center">
@@ -205,7 +205,7 @@ export const Composer: React.FC<ComposerProps> = ({ onClose, onSuccess }) => {
 
         {step === 2 && image && (
           <div className="space-y-6 pt-4 text-center">
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white uppercase italic">Preview</h2>
+            <h2 className="text-2xl font-extrabold font-jakarta text-slate-900 dark:text-white uppercase tracking-tight">Preview</h2>
             <div className="relative aspect-[4/5] w-full max-w-[320px] mx-auto rounded-3xl overflow-hidden shadow-2xl bg-slate-100 dark:bg-slate-900 border border-black/5 dark:border-white/5 transition-colors">
                <img src={image} className="w-full h-full object-cover" alt="Review" />
             </div>
@@ -223,7 +223,7 @@ export const Composer: React.FC<ComposerProps> = ({ onClose, onSuccess }) => {
                 <div className="w-16 h-16 rounded-2xl overflow-hidden shadow-2xl border border-black/10 relative">
                   <img src={image!} className="w-full h-full object-cover" />
                 </div>
-                <h2 className="text-xl md:text-2xl font-black text-slate-900 dark:text-white uppercase italic">Details</h2>
+                <h2 className="text-xl md:text-2xl font-extrabold font-jakarta text-slate-900 dark:text-white uppercase tracking-tight">Details</h2>
               </div>
               <div className="flex gap-3">
                 <button 

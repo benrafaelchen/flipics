@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { playRawPcm } from '../services/gemini';
 import { dbService } from '../services/db';
@@ -20,23 +20,29 @@ export const FeedPage: React.FC = () => {
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [flippedPosts, setFlippedPosts] = useState<Record<string, boolean>>({});
   
-  const postsRef = useRef<HushPost[]>([]);
-  useEffect(() => {
-    postsRef.current = posts;
-  }, [posts]);
-
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<{ users: User[], tags: Tag[] }>({ users: [], tags: [] });
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
   const [activeSearchIndex, setActiveSearchIndex] = useState(-1);
   const [isTagSelected, setIsTagSelected] = useState(false);
 
+  const postsRef = useRef<HushPost[]>([]);
   const musicAudioRef = useRef<HTMLAudioElement | null>(null);
   const narrationRef = useRef<{ source: AudioBufferSourceNode, ctx: AudioContext } | null>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const tagRef = useRef<HTMLDivElement>(null);
   
   const navigate = useNavigate();
+
+  // Clear search on unmount
+  useEffect(() => {
+    return () => {
+      setSearchQuery('');
+      setFilter('');
+      setIsTagSelected(false);
+    };
+  }, []);
 
   const fetchPosts = async (isInitial = false) => {
     setLoading(true);
@@ -55,7 +61,11 @@ export const FeedPage: React.FC = () => {
 
   useEffect(() => {
     const handleFocus = () => {
-      searchInputRef.current?.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Wait for smooth scroll to be mostly done before focusing to avoid jitter
+      setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 400);
     };
     const handleRefresh = () => fetchPosts(true);
 
@@ -63,7 +73,7 @@ export const FeedPage: React.FC = () => {
     window.addEventListener('refresh-feed', handleRefresh);
 
     if (searchParams.get('focus') === 'search') {
-      setTimeout(handleFocus, 100);
+      handleFocus();
     }
 
     return () => {
@@ -81,6 +91,10 @@ export const FeedPage: React.FC = () => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    postsRef.current = posts;
+  }, [posts]);
 
   useEffect(() => {
     let isCancelled = false;
@@ -118,9 +132,7 @@ export const FeedPage: React.FC = () => {
     setSearchQuery(val);
     setActiveSearchIndex(-1);
     
-    // If user starts typing while a tag is selected, we clear the tag lock
     if (isTagSelected) {
-      setIsTagSelected(false);
       setFilter(val.trim());
     } else {
       setFilter(val.trim());
@@ -146,6 +158,8 @@ export const FeedPage: React.FC = () => {
       setSearchQuery(''); 
       setIsTagSelected(true);
       setShowSearchDropdown(false);
+      // Re-focus after selection
+      setTimeout(() => searchInputRef.current?.focus(), 10);
     } else {
       navigate(`/profile/${val}`);
       setShowSearchDropdown(false);
@@ -156,10 +170,10 @@ export const FeedPage: React.FC = () => {
     setFilter('');
     setSearchQuery('');
     setIsTagSelected(false);
+    setTimeout(() => searchInputRef.current?.focus(), 10);
   };
 
   const handleSearchKeyDown = (e: React.KeyboardEvent) => {
-    // Handle backspace to remove tag
     if (e.key === 'Backspace' && isTagSelected && searchQuery === '') {
       clearTag();
       return;
@@ -222,17 +236,26 @@ export const FeedPage: React.FC = () => {
 
   const overlayBtnClass = "w-10 h-10 bg-slate-900/70 backdrop-blur-md text-white border border-white/20 rounded-xl flex items-center justify-center shadow-xl transition-all active:scale-95 hover:bg-slate-900/90";
 
+  // Dynamic padding based on the chip width
+  const chipPadding = isTagSelected ? (tagRef.current?.offsetWidth || 0) + 52 : 48;
+
   return (
     <div className="max-w-xl mx-auto px-4 py-6 md:py-8">
       <div className="mb-6 relative" ref={searchRef}>
         <div className="relative flex items-center">
-          <svg className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+          <svg className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
           
-          <div className="w-full relative flex items-center">
+          <div className="w-full relative flex items-center group">
             {isTagSelected && (
-              <div className="absolute left-11 flex items-center gap-1.5 bg-purple-600/10 border border-purple-500/40 rounded-xl px-2.5 py-1.5 animate-in zoom-in-95 duration-200">
+              <div 
+                ref={tagRef}
+                className="absolute left-11 flex items-center gap-1.5 bg-purple-600/10 border border-purple-500/40 rounded-xl px-2.5 py-1.5 animate-in zoom-in-95 duration-200 z-10"
+              >
                 <span className="text-[10px] font-black text-purple-600 dark:text-purple-400 uppercase tracking-tight">#{filter}</span>
-                <button onClick={clearTag} className="w-4 h-4 flex items-center justify-center rounded-full bg-purple-600/20 text-purple-600 dark:text-purple-400 hover:bg-purple-600 hover:text-white transition-all">
+                <button 
+                  onClick={(e) => { e.stopPropagation(); clearTag(); }} 
+                  className="w-4 h-4 flex items-center justify-center rounded-full bg-purple-600/20 text-purple-600 dark:text-purple-400 hover:bg-purple-600 hover:text-white transition-all"
+                >
                   <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
               </div>
@@ -245,7 +268,7 @@ export const FeedPage: React.FC = () => {
               value={searchQuery} 
               onChange={(e) => handleSearchChange(e.target.value)} 
               onKeyDown={handleSearchKeyDown}
-              style={{ paddingLeft: isTagSelected ? `calc(3.5rem + ${filter.length * 7}px)` : '3rem' }}
+              style={{ paddingLeft: `${chipPadding}px` }}
               className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/5 rounded-2xl py-3.5 font-bold focus:ring-1 focus:ring-purple-500 outline-none text-slate-900 dark:text-white text-sm shadow-sm transition-all" 
             />
           </div>
@@ -255,7 +278,7 @@ export const FeedPage: React.FC = () => {
           <div className="absolute top-full left-0 right-0 mt-2 bg-app-light dark:bg-app-darkSurface rounded-3xl overflow-hidden z-50 border border-black/10 dark:border-white/10 shadow-2xl animate-in fade-in slide-in-from-top-2">
             {searchResults.users.length > 0 && (
               <div className="p-2 border-b border-black/5 dark:border-white/5">
-                <p className="text-[9px] font-black text-slate-500 uppercase px-4 py-1 tracking-widest">People</p>
+                <p className="text-[9px] font-black text-slate-500 uppercase px-4 py-1 tracking-widest font-jakarta">People</p>
                 {searchResults.users.map((u, i) => (
                   <button 
                     key={u.id} 
@@ -273,7 +296,7 @@ export const FeedPage: React.FC = () => {
             )}
             {searchResults.tags.length > 0 && (
               <div className="p-2">
-                <p className="text-[9px] font-black text-slate-500 px-4 py-1 uppercase tracking-widest">Tags</p>
+                <p className="text-[9px] font-black text-slate-500 px-4 py-1 uppercase tracking-widest font-jakarta">Tags</p>
                 {searchResults.tags.map((t, i) => {
                   const actualIdx = i + searchResults.users.length;
                   return (
@@ -311,7 +334,7 @@ export const FeedPage: React.FC = () => {
                 </Link>
                 <Link to={`/profile/${post.nickname}`}>
                   <p className="font-black text-xs text-slate-900 dark:text-white hover:text-purple-600 dark:hover:text-purple-400 transition-colors">@{post.nickname.toLowerCase()}</p>
-                  <p className="text-[9px] font-bold text-slate-500 uppercase tracking-[0.1em]">{formatTime(post.createdAt)}</p>
+                  <p className="text-[9px] font-bold text-slate-500 uppercase tracking-[0.1em] font-jakarta">{formatTime(post.createdAt)}</p>
                 </Link>
               </div>
             </div>
@@ -332,14 +355,14 @@ export const FeedPage: React.FC = () => {
                     <img src={post.imageUrl} alt="Post" className={`w-full h-full object-cover transition-transform duration-1000 ${playingId === post.id && !globalMute ? 'scale-110' : 'scale-100'}`} />
                     <div className="absolute top-4 left-4 z-30">
                        <button onClick={(e) => toggleFlip(e, post.id)} className={overlayBtnClass}>
-                         <span className="font-black uppercase text-[8px] tracking-widest">Flip</span>
+                         <span className="font-black uppercase text-[8px] tracking-widest font-jakarta">Flip</span>
                        </button>
                     </div>
                   </div>
                   <div className={`flip-card-back w-full h-full flex items-center justify-center p-8 absolute top-0 left-0 overflow-y-auto shadow-inner relative ${post.textStyle === 'white' ? 'bg-white text-black' : 'bg-black text-white'}`}>
                      <div className="absolute top-4 left-4 z-30">
                        <button onClick={(e) => toggleFlip(e, post.id)} className={overlayBtnClass}>
-                         <span className="font-black uppercase text-[8px] tracking-widest">Pic</span>
+                         <span className="font-black uppercase text-[8px] tracking-widest font-jakarta">Pic</span>
                        </button>
                     </div>
                      <p className="typewriter text-sm md:text-lg leading-relaxed text-center">{post.storyText}</p>
@@ -375,7 +398,7 @@ export const FeedPage: React.FC = () => {
           </div>
         ) : (
           <div className="py-20 text-center">
-            <p className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-600 tracking-[0.2em] italic">No flipics found yet...</p>
+            <p className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-600 tracking-[0.2em] italic font-jakarta">No flipics found yet...</p>
           </div>
         )}
       </div>

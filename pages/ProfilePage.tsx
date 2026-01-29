@@ -179,7 +179,7 @@ export const ProfilePage: React.FC = () => {
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <div className="flex items-center justify-center md:justify-start gap-3">
-                <h1 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-white uppercase tracking-tighter italic">{user.fullName}</h1>
+                <h1 className="text-3xl md:text-5xl font-extrabold font-jakarta text-slate-900 dark:text-white uppercase tracking-tight">{user.fullName}</h1>
                 {user.role === 'admin' && <span className="bg-purple-600/20 text-purple-600 dark:text-purple-400 text-[8px] font-black px-2 py-0.5 rounded-lg border border-purple-500/30">ADMIN</span>}
               </div>
               <p className="text-purple-600 dark:text-purple-400 font-black tracking-[0.3em] uppercase text-xs mt-1">@{user.username.toLowerCase()}</p>
@@ -220,7 +220,7 @@ export const ProfilePage: React.FC = () => {
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/70 dark:bg-black/90 backdrop-blur-2xl transition-colors duration-400">
           <div className="bg-app-light dark:bg-app-darkSurface w-full max-md rounded-[3.5rem] p-10 md:p-12 space-y-6 shadow-2xl border border-black/5 dark:border-white/10 animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto no-scrollbar transition-colors">
             <div className="text-center">
-              <h2 className="text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tighter italic">Edit Profile</h2>
+              <h2 className="text-3xl font-extrabold font-jakarta text-slate-900 dark:text-white uppercase tracking-tight">Edit Profile</h2>
             </div>
 
             <form onSubmit={handleUpdateProfile} className="space-y-5">
@@ -259,7 +259,7 @@ export const ProfilePage: React.FC = () => {
         <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md animate-in fade-in duration-300">
            <div className="bg-app-light dark:bg-app-darkSurface w-full max-sm rounded-[2.5rem] p-8 space-y-6 border border-black/10 dark:border-white/10 shadow-2xl animate-in zoom-in-95 duration-300 flex flex-col max-h-[80vh]">
               <div className="flex items-center justify-between">
-                <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase italic tracking-tighter">{socialModal.type}</h3>
+                <h3 className="text-xl font-extrabold font-jakarta text-slate-900 dark:text-white uppercase tracking-tight">{socialModal.type}</h3>
                 <button onClick={() => setSocialModal(null)} className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/5 flex items-center justify-center text-slate-500">×</button>
               </div>
               

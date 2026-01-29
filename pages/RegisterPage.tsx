@@ -76,66 +76,66 @@ export const RegisterPage: React.FC = () => {
 
   const StatusIcon = ({ status }: { status: 'idle' | 'checking' | 'available' | 'taken' }) => {
     if (status === 'available') return (
-      <div className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center text-white shadow-sm animate-in zoom-in duration-200">
-        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" /></svg>
+      <div className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 bg-green-500 rounded-full flex items-center justify-center text-white shadow-sm animate-in zoom-in duration-200">
+        <svg className="w-2 h-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" /></svg>
       </div>
     );
     if (status === 'taken') return (
-      <div className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 bg-rose-500 rounded-full flex items-center justify-center text-white shadow-sm animate-in zoom-in duration-200">
-        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M6 18L18 6M6 6l12 12" /></svg>
+      <div className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 bg-rose-500 rounded-full flex items-center justify-center text-white shadow-sm animate-in zoom-in duration-200">
+        <svg className="w-2 h-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M6 18L18 6M6 6l12 12" /></svg>
       </div>
     );
     return null;
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[95vh] px-4 py-10 pt-12 md:pt-16">
-      <div className="glass w-full max-w-sm rounded-[3.5rem] p-10 md:p-12 space-y-8 border border-black/5 dark:border-white/5 shadow-2xl transition-all duration-500">
+    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-160px)] px-4 overflow-hidden">
+      <div className="glass w-full max-w-sm rounded-[2.5rem] p-6 space-y-4 border border-black/5 dark:border-white/5 shadow-2xl transition-all duration-500">
         <div className="text-center">
-          <h1 className="text-4xl font-black text-slate-900 dark:text-white uppercase tracking-tighter italic">Join</h1>
-          <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-2">Join the community</p>
+          <h1 className="text-2xl font-extrabold font-jakarta text-slate-900 dark:text-white uppercase tracking-tight">Join</h1>
+          <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-0.5">Join the community</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="flex flex-col items-center gap-3 mb-4">
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div className="flex flex-col items-center gap-1.5">
             <div 
               onClick={() => fileInputRef.current?.click()}
-              className="w-24 h-24 rounded-3xl border-4 border-black/5 dark:border-white/10 overflow-hidden bg-slate-200 dark:bg-slate-800 cursor-pointer hover:border-purple-500 transition-all shadow-xl group relative"
+              className="w-14 h-14 rounded-2xl border-2 border-purple-500 overflow-hidden bg-slate-200 dark:bg-slate-800 cursor-pointer hover:scale-105 transition-all shadow-lg group relative"
             >
               {formData.profilePic ? (
                 <img src={formData.profilePic} className="w-full h-full object-cover" alt="Avatar" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-slate-400 group-hover:bg-purple-600/10 transition-colors">
-                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" /></svg>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" /></svg>
                 </div>
               )}
             </div>
-            <label className="text-[9px] font-black text-purple-600 dark:text-purple-400 uppercase tracking-widest cursor-pointer">Set Avatar</label>
+            <label className="text-[7px] font-black text-purple-600 dark:text-purple-400 uppercase tracking-widest cursor-pointer">Set Avatar</label>
             <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
           </div>
 
-          <div className="space-y-4">
-            <input type="text" required placeholder="Full Name" value={formData.fullName} onChange={(e) => setFormData({...formData, fullName: e.target.value})} className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/5 rounded-2xl px-5 py-4 font-bold outline-none focus:border-purple-500 text-sm text-slate-900 dark:text-white transition-all shadow-inner" />
+          <div className="space-y-2">
+            <input type="text" required placeholder="Full Name" value={formData.fullName} onChange={(e) => setFormData({...formData, fullName: e.target.value})} className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/5 rounded-xl px-4 py-2 font-bold outline-none focus:border-purple-500 text-[11px] text-slate-900 dark:text-white transition-all shadow-inner" />
             
             <div className="relative">
-              <input type="text" required placeholder="username" value={formData.username} onChange={(e) => handleUsernameChange(e.target.value)} className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/5 rounded-2xl px-5 py-4 font-bold outline-none focus:border-purple-500 text-sm text-slate-900 dark:text-white transition-all shadow-inner" />
+              <input type="text" required placeholder="username" value={formData.username} onChange={(e) => handleUsernameChange(e.target.value)} className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/5 rounded-xl px-4 py-2 font-bold outline-none focus:border-purple-500 text-[11px] text-slate-900 dark:text-white transition-all shadow-inner" />
               <StatusIcon status={usernameStatus} />
             </div>
 
             <div className="relative">
-              <input type="email" required placeholder="Email Address" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/5 rounded-2xl px-5 py-4 font-bold outline-none focus:border-purple-500 text-sm text-slate-900 dark:text-white transition-all shadow-inner" />
+              <input type="email" required placeholder="Email Address" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/5 rounded-xl px-4 py-2 font-bold outline-none focus:border-purple-500 text-[11px] text-slate-900 dark:text-white transition-all shadow-inner" />
               <StatusIcon status={emailStatus} />
             </div>
 
-            <input type="password" required placeholder="Password" value={formData.password} onChange={(e) => setFormData({...formData, password: e.target.value})} className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/5 rounded-2xl px-5 py-4 font-bold outline-none focus:border-purple-500 text-sm text-slate-900 dark:text-white transition-all shadow-inner" />
+            <input type="password" required placeholder="Password" value={formData.password} onChange={(e) => setFormData({...formData, password: e.target.value})} className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/5 rounded-xl px-4 py-2 font-bold outline-none focus:border-purple-500 text-[11px] text-slate-900 dark:text-white transition-all shadow-inner" />
           </div>
 
-          {error && <p className="text-rose-500 text-[10px] font-black uppercase text-center animate-in shake duration-300">{error}</p>}
+          {error && <p className="text-rose-500 text-[7px] font-black uppercase text-center animate-in shake duration-300">{error}</p>}
 
-          <Button type="submit" isLoading={loading} className="w-full h-14 bg-gradient-to-r from-purple-600 to-pink-500 rounded-2xl font-black uppercase tracking-[0.2em] text-[10px] text-white shadow-xl hover:brightness-110 active:scale-95 transition-all mt-4">Join</Button>
+          <Button type="submit" isLoading={loading} className="w-full h-10 bg-gradient-to-r from-purple-600 to-pink-500 rounded-xl font-black uppercase tracking-widest text-[8px] text-white shadow-xl hover:brightness-110 active:scale-95 transition-all mt-1">Join</Button>
         </form>
 
-        <p className="text-center text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+        <p className="text-center text-[8px] font-bold text-slate-500 uppercase tracking-widest">
           Member? <Link to="/login" className="text-purple-500 dark:text-purple-400 font-black hover:brightness-125 transition-all">Login</Link>
         </p>
       </div>

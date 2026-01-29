@@ -39,7 +39,6 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
-      // Escape logic
       if (e.key === 'Escape') {
         if (isComposerOpen) {
           setIsComposerOpen(false);
@@ -48,7 +47,6 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         }
       }
 
-      // Smooth arrow scrolling for feed/profile when not in input
       if (['ArrowUp', 'ArrowDown'].includes(e.key)) {
         const target = e.target as HTMLElement;
         const isInput = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable;
@@ -97,15 +95,16 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
   const handleSearchClick = () => {
     if (location.pathname === '/') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Dispatch focus even which includes smooth scroll logic in FeedPage
       window.dispatchEvent(new CustomEvent('focus-search'));
     } else {
+      // If we are on another page, navigate to feed with focus param
       navigate('/?focus=search');
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col pb-20 md:pb-0 bg-app-light dark:bg-app-dark text-slate-900 dark:text-slate-50 transition-colors duration-500 overflow-x-hidden font-inter">
+    <div className="min-h-screen flex flex-col pb-20 md:pb-0 bg-app-light dark:bg-app-dark text-slate-900 dark:text-slate-50 transition-colors duration-500 overflow-x-hidden font-jakarta">
       <header className={`fixed top-0 left-0 right-0 z-[60] bg-app-lightNav dark:bg-app-darkNav shadow-xl border-b border-black/5 dark:border-white/5 h-16 md:h-20 flex items-center transition-all duration-300 ${headerVisible ? 'translate-y-0' : '-translate-y-full md:translate-y-0'}`}>
         <div className="container mx-auto px-4 relative flex items-center justify-between">
           <div className="flex-1 hidden md:flex items-center gap-6">
