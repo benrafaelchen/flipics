@@ -12,7 +12,6 @@ export const generateNarration = async (text: string, voiceName: string): Promis
     return "";
   }
 
-  // Always create a new GoogleGenAI instance right before the call as per guidelines
   const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
   try {
     const response = await ai.models.generateContent({
@@ -28,7 +27,6 @@ export const generateNarration = async (text: string, voiceName: string): Promis
       },
     });
 
-    // Access .text or part data directly (not as a method)
     const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
     if (base64Audio) {
       return `data:audio/pcm;base64,${base64Audio}`;
@@ -42,7 +40,6 @@ export const generateNarration = async (text: string, voiceName: string): Promis
 
 /**
  * Removes the background of an image using Gemini's image editing capabilities.
- * Fixes: Module '"../services/gemini"' has no exported member 'removeBackground'.
  */
 export const removeBackground = async (base64Image: string): Promise<string> => {
   const apiKey = process.env.API_KEY;
@@ -52,13 +49,11 @@ export const removeBackground = async (base64Image: string): Promise<string> => 
     return base64Image;
   }
 
-  // Always create a new GoogleGenAI instance right before the call
   const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
   
   let mimeType = 'image/png';
   let data = base64Image;
   
-  // Extract base64 data and mime type from data URL if present
   if (base64Image.startsWith('data:')) {
     const parts = base64Image.split(',');
     if (parts.length > 1) {
@@ -86,7 +81,6 @@ export const removeBackground = async (base64Image: string): Promise<string> => 
       },
     });
 
-    // Iterate through all parts to find the image part as per guidelines
     if (response.candidates?.[0]?.content?.parts) {
       for (const part of response.candidates[0].content.parts) {
         if (part.inlineData) {
@@ -105,14 +99,12 @@ export const removeBackground = async (base64Image: string): Promise<string> => 
 
 /**
  * Helper to play raw PCM data from Gemini.
- * Includes AudioContext resumption, a Gain envelope for smooth fade-in/out,
- * and a simple Delay node to simulate a "reverb" space.
+ * Note: To bypass browser restrictions, call AudioContext.resume() immediately on user click.
  */
-export async function playRawPcm(base64: string, sampleRate: number = 24000) {
+export async function playRawPcm(base64: string, sampleRate: number = 24000, existingCtx?: AudioContext) {
   if (!base64) return null;
   const dataPart = base64.includes(',') ? base64.split(',')[1] : base64;
   
-  // Manual decoding implementation as per guidelines
   const binaryString = atob(dataPart);
   const len = binaryString.length;
   const bytes = new Uint8Array(len);
@@ -120,7 +112,7 @@ export async function playRawPcm(base64: string, sampleRate: number = 24000) {
     bytes[i] = binaryString.charCodeAt(i);
   }
   
-  const ctx = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate });
+  const ctx = existingCtx || new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate });
   
   if (ctx.state === 'suspended') {
     await ctx.resume().catch(e => console.warn("AudioContext resume failed:", e));
@@ -136,30 +128,25 @@ export async function playRawPcm(base64: string, sampleRate: number = 24000) {
   const source = ctx.createBufferSource();
   source.buffer = buffer;
 
-  // 1. Gain Node for Fade In/Out
   const gainNode = ctx.createGain();
   const duration = buffer.duration;
-  const fadeTime = 0.4; // 400ms fade for smoother feel
+  const fadeTime = 0.2; 
 
   gainNode.gain.setValueAtTime(0, ctx.currentTime);
   gainNode.gain.linearRampToValueAtTime(1, ctx.currentTime + fadeTime);
   gainNode.gain.setValueAtTime(1, ctx.currentTime + duration - fadeTime);
   gainNode.gain.linearRampToValueAtTime(0, ctx.currentTime + duration);
 
-  // 2. Simple Delay Node to simulate Reverb/Space
   const delay = ctx.createDelay();
-  delay.delayTime.value = 0.05; // 50ms delay
+  delay.delayTime.value = 0.05; 
   const feedback = ctx.createGain();
-  feedback.gain.value = 0.3; // Low feedback for a clean "room" feel
+  feedback.gain.value = 0.2; 
 
   source.connect(gainNode);
-  
-  // Create the reverb tail
   gainNode.connect(delay);
   delay.connect(feedback);
   feedback.connect(delay);
   
-  // Connect both dry and wet to destination
   gainNode.connect(ctx.destination);
   delay.connect(ctx.destination);
   

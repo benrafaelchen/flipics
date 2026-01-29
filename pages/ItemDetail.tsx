@@ -5,7 +5,7 @@ import { dbService } from '../services/db';
 import { HushPost, Comment, MOOD_MUSIC, User } from '../types';
 import { Button } from '../components/Button';
 import { formatTime, formatCount } from '../constants';
-import { playRawPcm } from '../services/gemini';
+import { playRawPcm, generateNarration } from '../services/gemini';
 
 export const ItemDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -27,11 +27,6 @@ export const ItemDetail: React.FC = () => {
   const musicAudioRef = useRef<HTMLAudioElement | null>(null);
   const narrationRef = useRef<{ source: AudioBufferSourceNode, ctx: AudioContext } | null>(null);
   
-  const postRef = useRef<HushPost | null>(null);
-  useEffect(() => {
-    postRef.current = post;
-  }, [post]);
-
   const isAdmin = currentUser?.role === 'admin';
 
   useEffect(() => {
@@ -48,34 +43,15 @@ export const ItemDetail: React.FC = () => {
   }, [id, currentUser?.id]);
 
   useEffect(() => {
-    let isCancelled = false;
-    const stopAllAudio = () => {
-      if (musicAudioRef.current) { musicAudioRef.current.pause(); musicAudioRef.current.src = ""; }
-      if (narrationRef.current) { try { narrationRef.current.source.stop(); } catch(e) {} narrationRef.current = null; }
-    };
-
-    const currentPost = postRef.current;
-    if (currentPost && !loading && !globalMute) {
-      const mood = MOOD_MUSIC.find(m => m.id === currentPost.musicId);
-      if (mood && mood.url && !isCancelled) {
-        stopAllAudio();
-        const audio = new Audio(mood.url);
-        musicAudioRef.current = audio;
-        audio.loop = true;
-        audio.muted = false;
-        audio.volume = 0.3;
-        audio.play().catch(() => {});
-      }
-      if (currentPost.narrationAudioUrl && currentPost.voiceId !== 'none' && !isCancelled) {
-        playRawPcm(currentPost.narrationAudioUrl).then(res => {
-          if (res && !isCancelled) narrationRef.current = res;
-        }).catch(() => {});
-      }
-    } else {
+    return () => {
       stopAllAudio();
-    }
-    return () => { isCancelled = true; stopAllAudio(); };
-  }, [loading, globalMute]);
+    };
+  }, []);
+
+  const stopAllAudio = () => {
+    if (musicAudioRef.current) { musicAudioRef.current.pause(); musicAudioRef.current.src = ""; musicAudioRef.current = null; }
+    if (narrationRef.current) { try { narrationRef.current.source.stop(); } catch(e) {} narrationRef.current = null; }
+  };
 
   const handleVote = async () => {
     if (!post) return;
@@ -92,14 +68,48 @@ export const ItemDetail: React.FC = () => {
     if (updated) setPost(updated as HushPost);
   };
 
-  const togglePlayback = () => {
+  const togglePlayback = async () => {
     const newMute = !globalMute;
-    setGlobalMute(newMute);
-    if (!newMute && post) {
-      const userId = currentUser?.id || 'anon_view_' + Math.random().toString(36).substr(2, 5);
-      dbService.getPostById(post.id, userId).then(updated => {
-        if (updated) setPost(updated as HushPost);
-      });
+    
+    if (newMute) {
+      stopAllAudio();
+      setGlobalMute(true);
+      return;
+    }
+
+    if (!post) return;
+
+    // Start playback
+    stopAllAudio();
+    setGlobalMute(false);
+
+    // Context for gesture bypass
+    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 24000 });
+    await ctx.resume();
+
+    const userId = currentUser?.id || 'anon_view_' + Math.random().toString(36).substr(2, 5);
+    dbService.getPostById(post.id, userId).then(updated => {
+      if (updated) setPost(updated as HushPost);
+    });
+
+    const mood = MOOD_MUSIC.find(m => m.id === post.musicId);
+    if (mood && mood.url) {
+      const audio = new Audio(mood.url);
+      musicAudioRef.current = audio;
+      audio.loop = true;
+      audio.volume = 0.3;
+      audio.play().catch(() => {});
+    }
+
+    if (post.voiceId !== 'none') {
+      let audioUrl = post.narrationAudioUrl;
+      if (!audioUrl) {
+        audioUrl = await generateNarration(post.storyText, post.voiceId);
+      }
+      if (audioUrl) {
+        const res = await playRawPcm(audioUrl, 24000, ctx);
+        if (res) narrationRef.current = res;
+      }
     }
   };
 

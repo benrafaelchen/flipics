@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState, useLayoutEffect } from 'react';
+
+import { useEffect, useRef, useState, useLayoutEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { playRawPcm } from '../services/gemini';
+import { playRawPcm, generateNarration } from '../services/gemini';
 import { dbService } from '../services/db';
 import { HushPost, MOOD_MUSIC, SortOption, Tag, User } from '../types';
 import { formatCount, formatTime } from '../constants';
@@ -35,22 +36,19 @@ export const FeedPage: React.FC = () => {
   
   const navigate = useNavigate();
 
-  // Reset search on unmount
   useEffect(() => {
     return () => {
       setSearchQuery('');
       setFilter('');
       setIsTagSelected(false);
+      stopAllAudio();
     };
   }, []);
 
-  // Recalculate padding whenever tag or filter changes to keep cursor in the right place
-  // Removed scale animation from CSS to ensure width measurement is 100% accurate immediately
   useLayoutEffect(() => {
     const updatePadding = () => {
       if (isTagSelected && tagRef.current) {
         const width = tagRef.current.offsetWidth;
-        // left-11 = 44px. We add 16px extra buffer for clean spacing
         setChipPadding(width + 44 + 16);
       } else {
         setChipPadding(48);
@@ -58,7 +56,6 @@ export const FeedPage: React.FC = () => {
     };
     
     updatePadding();
-    // Safety check: sometimes browser layout needs a micro-frame to settle font rendering
     const raf = requestAnimationFrame(updatePadding);
     return () => cancelAnimationFrame(raf);
   }, [isTagSelected, filter]);
@@ -114,37 +111,10 @@ export const FeedPage: React.FC = () => {
     postsRef.current = posts;
   }, [posts]);
 
-  useEffect(() => {
-    let isCancelled = false;
-    const stopAllAudio = () => {
-      if (musicAudioRef.current) { musicAudioRef.current.pause(); musicAudioRef.current.src = ""; }
-      if (narrationRef.current) { try { narrationRef.current.source.stop(); } catch(e) {} narrationRef.current = null; }
-    };
-
-    if (playingId && !globalMute) {
-      const post = postsRef.current.find(p => p.id === playingId);
-      if (post && !isCancelled) {
-        const mood = MOOD_MUSIC.find(m => m.id === post.musicId);
-        if (mood && mood.url) {
-          stopAllAudio();
-          const audio = new Audio(mood.url);
-          musicAudioRef.current = audio;
-          audio.loop = true;
-          audio.muted = false;
-          audio.volume = 0.3;
-          audio.play().catch(() => {});
-        }
-        if (post.narrationAudioUrl && post.voiceId !== 'none') {
-          playRawPcm(post.narrationAudioUrl).then(res => {
-            if (res && !isCancelled) narrationRef.current = res;
-          }).catch(() => {});
-        }
-      }
-    } else {
-      stopAllAudio();
-    }
-    return () => { isCancelled = true; stopAllAudio(); };
-  }, [playingId, globalMute]);
+  const stopAllAudio = () => {
+    if (musicAudioRef.current) { musicAudioRef.current.pause(); musicAudioRef.current.src = ""; musicAudioRef.current = null; }
+    if (narrationRef.current) { try { narrationRef.current.source.stop(); } catch(e) {} narrationRef.current = null; }
+  };
 
   const handleSearchChange = async (val: string) => {
     setSearchQuery(val);
@@ -165,8 +135,6 @@ export const FeedPage: React.FC = () => {
     }
   };
 
-  const combinedResults = [...searchResults.users.map(u => ({ ...u, type: 'user' as const })), ...searchResults.tags.map(t => ({ ...t, type: 'tag' as const }))];
-
   const handleSearchSelect = (val: string, type: 'tag' | 'user') => {
     if (type === 'tag') {
       const cleanTag = val.replace(/^#+/, '');
@@ -174,7 +142,6 @@ export const FeedPage: React.FC = () => {
       setSearchQuery(''); 
       setIsTagSelected(true);
       setShowSearchDropdown(false);
-      // Re-focus ensures the cursor moves to the new text start position after padding update
       setTimeout(() => {
         if (searchInputRef.current) {
           searchInputRef.current.focus();
@@ -202,6 +169,7 @@ export const FeedPage: React.FC = () => {
       clearTag();
       return;
     }
+    const combinedResults = [...searchResults.users.map(u => ({ ...u, type: 'user' as const })), ...searchResults.tags.map(t => ({ ...t, type: 'tag' as const }))];
 
     if (!showSearchDropdown || combinedResults.length === 0) return;
 
@@ -243,18 +211,53 @@ export const FeedPage: React.FC = () => {
     });
   };
 
-  const togglePlayback = (e: React.MouseEvent, id: string) => {
+  const togglePlayback = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
     const userId = currentUser?.id || 'anon_view';
+    
+    // Stop current
     if (playingId === id && !globalMute) {
+      stopAllAudio();
       setPlayingId(null);
       setGlobalMute(true);
-    } else {
-      setPlayingId(id);
-      setGlobalMute(false);
-      dbService.getPostById(id, userId).then(updated => {
-        if (updated) setPosts(prev => prev.map(p => p.id === id ? (updated as HushPost) : p));
-      });
+      return;
+    }
+
+    // Start new
+    stopAllAudio();
+    setPlayingId(id);
+    setGlobalMute(false);
+
+    // Initial context to satisfy gesture requirement
+    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 24000 });
+    await ctx.resume();
+
+    const post = posts.find(p => p.id === id);
+    if (!post) return;
+
+    dbService.getPostById(id, userId).then(updated => {
+      if (updated) setPosts(prev => prev.map(p => p.id === id ? (updated as HushPost) : p));
+    });
+
+    const mood = MOOD_MUSIC.find(m => m.id === post.musicId);
+    if (mood && mood.url) {
+      const audio = new Audio(mood.url);
+      musicAudioRef.current = audio;
+      audio.loop = true;
+      audio.volume = 0.3;
+      audio.play().catch(() => {});
+    }
+
+    if (post.voiceId !== 'none') {
+      // If we don't have the audio URL yet, generate it
+      let audioUrl = post.narrationAudioUrl;
+      if (!audioUrl) {
+        audioUrl = await generateNarration(post.storyText, post.voiceId);
+      }
+      if (audioUrl) {
+        const res = await playRawPcm(audioUrl, 24000, ctx);
+        if (res) narrationRef.current = res;
+      }
     }
   };
 
