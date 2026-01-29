@@ -20,32 +20,65 @@ const mockHash = (str: string) => {
 };
 
 const getInitialDB = (): DB => {
-  const adminUser: User = {
-    id: 'u-admin',
-    fullName: 'admin',
-    username: 'admin',
-    email: 'djbenbass@gmail.com',
-    bio: 'CleanCut Admin - Master Control',
-    passwordHash: mockHash('ad123456'),
-    role: 'admin',
-    createdAt: Date.now(),
-    profilePic: `https://api.dicebear.com/7.x/avataaars/svg?seed=admin`
-  };
+  const commonPassword = mockHash('ben');
 
-  const regularUser: User = {
-    id: 'u-ben',
-    fullName: 'ben',
-    username: 'benrafaelchen',
-    email: 'benrafaelchen@gmail.com',
-    bio: 'I love clean cuts.',
-    passwordHash: mockHash('bn11223344'),
-    role: 'user',
-    createdAt: Date.now(),
-    profilePic: `https://api.dicebear.com/7.x/avataaars/svg?seed=benrafaelchen`
-  };
+  const users: User[] = [
+    {
+      id: 'u-admin',
+      fullName: 'Admin Control',
+      username: 'admin',
+      email: 'djbenbass@gmail.com',
+      bio: 'CleanCut Admin - Master Control',
+      passwordHash: commonPassword,
+      role: 'admin',
+      createdAt: Date.now(),
+      profilePic: `https://api.dicebear.com/7.x/avataaars/svg?seed=admin`,
+      followers: [],
+      following: []
+    },
+    {
+      id: 'u-ben',
+      fullName: 'Ben Rafael',
+      username: 'benrafaelchen',
+      email: 'benrafaelchen@gmail.com',
+      bio: 'I love clean cuts and talking photos.',
+      passwordHash: commonPassword,
+      role: 'user',
+      createdAt: Date.now(),
+      profilePic: `https://api.dicebear.com/7.x/avataaars/svg?seed=benrafaelchen`,
+      followers: [],
+      following: []
+    },
+    {
+      id: 'u-djbassi',
+      fullName: 'DJ Bassi',
+      username: 'bassii',
+      email: 'djbassiiofficial@gmail.com',
+      bio: 'Spinning beats and flipping pics.',
+      passwordHash: commonPassword,
+      role: 'user',
+      createdAt: Date.now(),
+      profilePic: `https://api.dicebear.com/7.x/avataaars/svg?seed=bassii`,
+      followers: [],
+      following: []
+    },
+    {
+      id: 'u-sapir',
+      fullName: 'Sapir V',
+      username: 'sapiredri',
+      email: 'sapir16071995@gmail.com',
+      bio: 'Exploring the world through flipics.',
+      passwordHash: commonPassword,
+      role: 'user',
+      createdAt: Date.now(),
+      profilePic: `https://api.dicebear.com/7.x/avataaars/svg?seed=sapiredri`,
+      followers: [],
+      following: []
+    }
+  ];
 
   return {
-    users: [adminUser, regularUser],
+    users,
     posts: [],
     comments: []
   };
@@ -59,7 +92,48 @@ export const dbService = {
       this._saveDB(initial);
       return initial;
     }
-    return JSON.parse(data);
+    const db = JSON.parse(data);
+    
+    // Safety: ensure arrays exist
+    db.users.forEach((u: User) => {
+      if (!u.followers) u.followers = [];
+      if (!u.following) u.following = [];
+    });
+
+    // Forced Password Migration to 'ben' for all users
+    const commonPassword = mockHash('ben');
+    let migrationHappened = false;
+    db.users.forEach((u: User) => {
+      if (u.passwordHash !== commonPassword) {
+        u.passwordHash = commonPassword;
+        migrationHappened = true;
+      }
+    });
+    
+    // Check if Bassi and Sapir need username updates in existing DB
+    db.users.forEach((u: User) => {
+      if (u.id === 'u-djbassi' && u.username !== 'bassii') {
+        u.username = 'bassii';
+        migrationHappened = true;
+      }
+      if (u.id === 'u-sapir' && u.username !== 'sapiredri') {
+        u.username = 'sapiredri';
+        migrationHappened = true;
+      }
+    });
+
+    // Add missing core users
+    const initial = getInitialDB();
+    initial.users.forEach(initUser => {
+      if (!db.users.find((u: User) => u.username === initUser.username)) {
+        db.users.push(initUser);
+        migrationHappened = true;
+      }
+    });
+
+    if (migrationHappened) this._saveDB(db);
+
+    return db;
   },
   
   _saveDB(db: DB) {
@@ -67,24 +141,50 @@ export const dbService = {
   },
 
   isValidUsername(username: string): boolean {
-    // Only lowercase, numbers, underscores, no spaces.
     const regex = /^[a-z0-9_]+$/;
     return regex.test(username) && username.length >= 3 && username.length <= 30;
+  },
+
+  isUsernameAvailable(username: string, excludeId?: string): boolean {
+    const db = this._getDB();
+    const u = db.users.find(u => u.username === username.toLowerCase().trim());
+    if (!u) return true;
+    if (excludeId && u.id === excludeId) return true;
+    return false;
+  },
+
+  isEmailAvailable(email: string, excludeId?: string): boolean {
+    const db = this._getDB();
+    const u = db.users.find(u => u.email.toLowerCase() === email.toLowerCase().trim());
+    if (!u) return true;
+    if (excludeId && u.id === excludeId) return true;
+    return false;
+  },
+
+  async getUsersByIds(ids: string[]): Promise<User[]> {
+    const db = this._getDB();
+    return db.users.filter(u => ids.includes(u.id));
   },
 
   async register(user: Omit<User, 'id' | 'createdAt' | 'passwordHash'>, password: string): Promise<User> {
     const db = this._getDB();
     const cleanUsername = user.username.toLowerCase().trim();
-    if (!this.isValidUsername(cleanUsername)) throw new Error('Username: only lowercase, numbers, underscores (min 3 chars).');
+    const cleanEmail = user.email.toLowerCase().trim();
+
+    if (!this.isValidUsername(cleanUsername)) throw new Error('Username: lowercase, numbers, underscores (min 3 chars).');
     if (db.users.find(u => u.username === cleanUsername)) throw new Error('Username taken.');
+    if (db.users.find(u => u.email.toLowerCase() === cleanEmail)) throw new Error('Email already registered.');
     
     const newUser: User = {
       ...user,
       username: cleanUsername,
+      email: cleanEmail,
       role: 'user',
       id: Math.random().toString(36).substr(2, 9),
       passwordHash: mockHash(password),
-      createdAt: Date.now()
+      createdAt: Date.now(),
+      followers: [],
+      following: []
     };
     db.users.push(newUser);
     this._saveDB(db);
@@ -102,11 +202,35 @@ export const dbService = {
     return null;
   },
 
+  async toggleFollow(targetUserId: string, currentUserId: string): Promise<boolean> {
+    const db = this._getDB();
+    const target = db.users.find(u => u.id === targetUserId);
+    const actor = db.users.find(u => u.id === currentUserId);
+    if (!target || !actor) return false;
+
+    if (!target.followers) target.followers = [];
+    if (!actor.following) actor.following = [];
+
+    const isFollowing = actor.following.includes(targetUserId);
+    if (isFollowing) {
+      actor.following = actor.following.filter(id => id !== targetUserId);
+      target.followers = target.followers.filter(id => id !== currentUserId);
+    } else {
+      actor.following.push(targetUserId);
+      target.followers.push(currentUserId);
+    }
+
+    this._saveDB(db);
+    const session = this.getCurrentUser();
+    if (session?.id === currentUserId) this.setSession(actor);
+    return !isFollowing;
+  },
+
   async resetPasswordByEmail(email: string): Promise<boolean> {
     const db = this._getDB();
     const user = db.users.find(u => u.email.toLowerCase() === email.toLowerCase());
     if (!user) return false;
-    user.passwordHash = mockHash('123456'); 
+    user.passwordHash = mockHash('ben'); 
     this._saveDB(db);
     return true;
   },
@@ -141,7 +265,7 @@ export const dbService = {
     const db = this._getDB();
     db.users = db.users.filter(u => u.id !== userId);
     db.posts = db.posts.filter(p => p.userId !== userId);
-    db.comments = db.comments.filter(c => c.userId !== userId);
+    db.comments = db.comments.filter(c => c.postId !== userId);
     this._saveDB(db);
     const activeUser = this.getCurrentUser();
     if (activeUser?.id === userId) this.logout();

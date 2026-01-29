@@ -9,6 +9,8 @@ export interface User {
   profilePic?: string;
   role?: 'admin' | 'user';
   createdAt: number;
+  followers?: string[]; // user IDs
+  following?: string[]; // user IDs
 }
 
 export interface HushPost {

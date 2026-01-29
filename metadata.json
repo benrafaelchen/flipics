@@ -2,6 +2,7 @@
   "name": "FliPics",
   "description": "Talking Photos with AI Narration and Mood Music",
   "requestFramePermissions": [
-    "camera"
+    "camera",
+    "microphone"
   ]
 }
