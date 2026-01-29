@@ -1,5 +1,5 @@
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useLayoutEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { playRawPcm } from '../services/gemini';
 import { dbService } from '../services/db';
@@ -25,6 +25,7 @@ export const FeedPage: React.FC = () => {
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
   const [activeSearchIndex, setActiveSearchIndex] = useState(-1);
   const [isTagSelected, setIsTagSelected] = useState(false);
+  const [chipPadding, setChipPadding] = useState(48);
 
   const postsRef = useRef<HushPost[]>([]);
   const musicAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -35,7 +36,7 @@ export const FeedPage: React.FC = () => {
   
   const navigate = useNavigate();
 
-  // Clear search on unmount
+  // Reset search on unmount
   useEffect(() => {
     return () => {
       setSearchQuery('');
@@ -43,6 +44,25 @@ export const FeedPage: React.FC = () => {
       setIsTagSelected(false);
     };
   }, []);
+
+  // Recalculate padding whenever tag or filter changes to keep cursor in the right place
+  // Removed scale animation from CSS to ensure width measurement is 100% accurate immediately
+  useLayoutEffect(() => {
+    const updatePadding = () => {
+      if (isTagSelected && tagRef.current) {
+        const width = tagRef.current.offsetWidth;
+        // left-11 = 44px. We add 16px extra buffer for clean spacing
+        setChipPadding(width + 44 + 16);
+      } else {
+        setChipPadding(48);
+      }
+    };
+    
+    updatePadding();
+    // Safety check: sometimes browser layout needs a micro-frame to settle font rendering
+    const raf = requestAnimationFrame(updatePadding);
+    return () => cancelAnimationFrame(raf);
+  }, [isTagSelected, filter]);
 
   const fetchPosts = async (isInitial = false) => {
     setLoading(true);
@@ -62,10 +82,9 @@ export const FeedPage: React.FC = () => {
   useEffect(() => {
     const handleFocus = () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      // Wait for smooth scroll to be mostly done before focusing to avoid jitter
       setTimeout(() => {
         searchInputRef.current?.focus();
-      }, 400);
+      }, 500);
     };
     const handleRefresh = () => fetchPosts(true);
 
@@ -132,9 +151,7 @@ export const FeedPage: React.FC = () => {
     setSearchQuery(val);
     setActiveSearchIndex(-1);
     
-    if (isTagSelected) {
-      setFilter(val.trim());
-    } else {
+    if (!isTagSelected) {
       setFilter(val.trim());
     }
 
@@ -158,8 +175,12 @@ export const FeedPage: React.FC = () => {
       setSearchQuery(''); 
       setIsTagSelected(true);
       setShowSearchDropdown(false);
-      // Re-focus after selection
-      setTimeout(() => searchInputRef.current?.focus(), 10);
+      // Re-focus ensures the cursor moves to the new text start position after padding update
+      setTimeout(() => {
+        if (searchInputRef.current) {
+          searchInputRef.current.focus();
+        }
+      }, 100);
     } else {
       navigate(`/profile/${val}`);
       setShowSearchDropdown(false);
@@ -170,7 +191,11 @@ export const FeedPage: React.FC = () => {
     setFilter('');
     setSearchQuery('');
     setIsTagSelected(false);
-    setTimeout(() => searchInputRef.current?.focus(), 10);
+    setTimeout(() => {
+      if (searchInputRef.current) {
+        searchInputRef.current.focus();
+      }
+    }, 100);
   };
 
   const handleSearchKeyDown = (e: React.KeyboardEvent) => {
@@ -236,9 +261,6 @@ export const FeedPage: React.FC = () => {
 
   const overlayBtnClass = "w-10 h-10 bg-slate-900/70 backdrop-blur-md text-white border border-white/20 rounded-xl flex items-center justify-center shadow-xl transition-all active:scale-95 hover:bg-slate-900/90";
 
-  // Dynamic padding based on the chip width
-  const chipPadding = isTagSelected ? (tagRef.current?.offsetWidth || 0) + 52 : 48;
-
   return (
     <div className="max-w-xl mx-auto px-4 py-6 md:py-8">
       <div className="mb-6 relative" ref={searchRef}>
@@ -249,7 +271,7 @@ export const FeedPage: React.FC = () => {
             {isTagSelected && (
               <div 
                 ref={tagRef}
-                className="absolute left-11 flex items-center gap-1.5 bg-purple-600/10 border border-purple-500/40 rounded-xl px-2.5 py-1.5 animate-in zoom-in-95 duration-200 z-10"
+                className="absolute left-11 flex items-center gap-1.5 bg-purple-600/10 border border-purple-500/40 rounded-xl px-2.5 py-1.5 animate-in fade-in duration-200 z-10"
               >
                 <span className="text-[10px] font-black text-purple-600 dark:text-purple-400 uppercase tracking-tight">#{filter}</span>
                 <button 
