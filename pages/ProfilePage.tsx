@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { dbService } from '../services/db';
@@ -61,6 +60,7 @@ export const ProfilePage: React.FC = () => {
     fetchProfile();
   }, [username]);
 
+  // Fix: Removed incorrect setUsernameStatus call and simplified availability check logic
   useEffect(() => {
     if (isEditing && editForm.username.length >= 3) {
       // If it's the own current username, it's available
@@ -68,7 +68,6 @@ export const ProfilePage: React.FC = () => {
         setUsernameStatus('available');
       } else {
         const isAvail = dbService.isUsernameAvailable(editForm.username);
-        setUsernameStatus('available' : 'taken');
         setUsernameStatus(isAvail ? 'available' : 'taken');
       }
     } else {
