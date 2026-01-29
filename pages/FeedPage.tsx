@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState, useLayoutEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { playRawPcm } from '../services/gemini';
@@ -418,7 +417,7 @@ export const FeedPage: React.FC = () => {
               </div>
             </div>
           </div>
-        ) : (
+        )) : (
           <div className="py-20 text-center">
             <p className="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-600 tracking-[0.2em] italic font-jakarta">No flipics found yet...</p>
           </div>
