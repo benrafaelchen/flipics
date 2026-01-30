@@ -1,36 +1,40 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" dir="ltr" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FliPics</title>
+    <link rel="shortcut icon" href="/images/favicon.ico" type="image/x-icon" />
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Special+Elite&family=Pacifico&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Special+Elite&family=Pacifico&display=swap"
+      rel="stylesheet"
+    />
     <script>
       tailwind.config = {
-        darkMode: 'class',
+        darkMode: "class",
         theme: {
           extend: {
             colors: {
               app: {
-                dark: '#121212', // Dark Gray Background
-                darkSurface: '#1e1e1e', // Lighter Gray for Modals/Cards
-                darkNav: '#000000', // Pitch Black Nav
-                light: '#fdfbf7', // Cream White Background
-                lightNav: '#ffffff', // Pure White Nav
-              }
+                dark: "#121212", // Dark Gray Background
+                darkSurface: "#1e1e1e", // Lighter Gray for Modals/Cards
+                darkNav: "#000000", // Pitch Black Nav
+                light: "#fdfbf7", // Cream White Background
+                lightNav: "#ffffff", // Pure White Nav
+              },
             },
             fontFamily: {
-              inter: ['Inter', 'sans-serif'],
-              jakarta: ['"Plus Jakarta Sans"', 'sans-serif'],
-              special: ['"Special Elite"', 'monospace'],
-              cursive: ['Pacifico', 'cursive'],
-            }
-          }
-        }
-      }
+              inter: ["Inter", "sans-serif"],
+              jakarta: ['"Plus Jakarta Sans"', "sans-serif"],
+              special: ['"Special Elite"', "monospace"],
+              cursive: ["Pacifico", "cursive"],
+            },
+          },
+        },
+      };
     </script>
     <style>
       :root {
@@ -44,12 +48,14 @@
         --nav-app: #000000;
       }
       body {
-        font-family: 'Inter', sans-serif;
+        font-family: "Inter", sans-serif;
         overscroll-behavior-y: none;
         background-color: var(--bg-app);
         color: var(--text-app);
         overflow-x: hidden;
-        transition: background-color 0.4s ease, color 0.4s ease;
+        transition:
+          background-color 0.4s ease,
+          color 0.4s ease;
       }
       .glass {
         background: rgba(255, 255, 255, 0.03);
@@ -62,10 +68,10 @@
         border: 1px solid rgba(0, 0, 0, 0.05);
       }
       .typewriter {
-        font-family: 'Special Elite', monospace;
+        font-family: "Special Elite", monospace;
       }
       .cursive {
-        font-family: 'Pacifico', cursive;
+        font-family: "Pacifico", cursive;
       }
       .no-scrollbar::-webkit-scrollbar {
         display: none;
@@ -95,7 +101,8 @@
       .flipped .flip-card-inner {
         transform: rotateY(180deg);
       }
-      .flip-card-front, .flip-card-back {
+      .flip-card-front,
+      .flip-card-back {
         position: absolute;
         width: 100%;
         height: 100%;
@@ -106,20 +113,21 @@
         transform: rotateY(180deg);
       }
     </style>
-  <script type="importmap">
-{
-  "imports": {
-    "vite": "https://esm.sh/vite@^7.3.1",
-    "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@^5.1.2",
-    "react-router-dom": "https://esm.sh/react-router-dom@^7.13.0",
-    "react/": "https://esm.sh/react@^19.2.4/",
-    "react": "https://esm.sh/react@^19.2.4",
-    "@google/genai": "https://esm.sh/@google/genai@^1.38.0",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.4/"
-  }
-}
-</script>
-</head>
+    <script type="importmap">
+      {
+        "imports": {
+          "vite": "https://esm.sh/vite@^7.3.1",
+          "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@^5.1.2",
+          "react-router-dom": "https://esm.sh/react-router-dom@^7.13.0",
+          "react/": "https://esm.sh/react@^19.2.4/",
+          "react": "https://esm.sh/react@^19.2.4",
+          "@google/genai": "https://esm.sh/@google/genai@^1.38.0",
+          "react-dom/": "https://esm.sh/react-dom@^19.2.4/"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="/index.css" />
+  </head>
   <body class="transition-colors duration-400">
     <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
