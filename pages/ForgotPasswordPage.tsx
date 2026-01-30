@@ -42,7 +42,7 @@ export const ForgotPasswordPage: React.FC = () => {
               />
             </div>
             {error && <p className="text-rose-500 text-[9px] font-black uppercase text-center animate-in shake duration-300">{error}</p>}
-            <Button type="submit" isLoading={loading} className="w-full h-14 bg-gradient-to-r from-purple-600 to-pink-500 rounded-2xl font-black uppercase tracking-widest text-[10px] text-white shadow-xl hover:brightness-110 active:scale-95 transition-all mt-2">Reset Password</Button>
+            <Button type="submit" isLoading={loading} className="w-full h-14 bg-gradient-to-r from-purple-600 to-pink-500 rounded-2xl font-black uppercase tracking-widest text-[10px] text-white shadow-xl hover:brightness-110 active:scale-95 transition-all mt-2">Reset</Button>
           </form>
         ) : (
           <div className="text-center space-y-6 animate-in fade-in zoom-in duration-500">
