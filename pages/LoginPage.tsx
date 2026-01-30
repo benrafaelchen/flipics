@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { dbService } from '../services/db';
@@ -27,14 +26,14 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="fixed inset-0 top-16 md:top-20 bottom-20 md:bottom-0 flex flex-col items-center justify-center px-4 overflow-hidden touch-none pointer-events-auto">
-      <div className="bg-app-light dark:bg-app-darkSurface w-full max-w-[360px] min-h-[580px] rounded-[3.5rem] p-8 md:p-10 flex flex-col justify-center space-y-8 border border-black/5 dark:border-white/10 shadow-2xl transition-all duration-500 animate-in zoom-in-95 duration-300">
+      <div className="bg-app-light dark:bg-app-darkSurface w-[325px] h-[480px] rounded-[3rem] p-8 flex flex-col justify-center space-y-6 border border-black/5 dark:border-white/10 shadow-2xl transition-all duration-500 animate-in zoom-in-95 duration-300 overflow-y-auto no-scrollbar">
         <div className="text-center">
           <h1 className="text-3xl md:text-4xl font-extrabold font-jakarta text-slate-900 dark:text-white uppercase tracking-tight">Hello</h1>
           <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-2">Login to your account</p>
         </div>
 
-        <form onSubmit={handleLogin} className="space-y-5">
-          <div className="space-y-2">
+        <form onSubmit={handleLogin} className="space-y-4">
+          <div className="space-y-1.5">
             <label className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest ml-1">Username</label>
             <input 
               type="text" 
@@ -46,7 +45,7 @@ export const LoginPage: React.FC = () => {
               placeholder="Username"
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <label className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest ml-1">Password</label>
             <div className="relative">
               <input 
@@ -76,13 +75,13 @@ export const LoginPage: React.FC = () => {
           <Button 
             type="submit" 
             isLoading={loading}
-            className="w-full h-14 bg-gradient-to-r from-purple-600 to-pink-500 rounded-2xl font-black uppercase tracking-widest text-[10px] text-white shadow-xl hover:brightness-110 active:scale-95 transition-all"
+            className="w-full h-14 bg-gradient-to-r from-purple-600 to-pink-500 rounded-2xl font-black uppercase tracking-widest text-[10px] text-white shadow-xl hover:brightness-110 active:scale-95 transition-all mt-2"
           >
             Login
           </Button>
         </form>
 
-        <div className="space-y-4 text-center pt-2">
+        <div className="space-y-6 text-center pt-2">
           <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
             New here? <Link to="/register" className="text-purple-500 dark:text-purple-400 hover:brightness-125 transition-all font-black">Join Now</Link>
           </p>
