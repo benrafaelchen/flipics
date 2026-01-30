@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from './Button';
@@ -27,6 +26,7 @@ export const Composer: React.FC<ComposerProps> = ({ onClose, onSuccess }) => {
   const [isPublishing, setIsPublishing] = useState(false);
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [tagError, setTagError] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -129,14 +129,17 @@ export const Composer: React.FC<ComposerProps> = ({ onClose, onSuccess }) => {
 
   const addTag = (val: string) => {
     if (tags.length >= 5) {
-      setErrorMsg('Max 5 tags allowed');
+      setTagError('MAX 5 TAGS REACHED');
+      setTimeout(() => setTagError(''), 2000);
       return;
     }
-    const clean = val.trim().toLowerCase().replace(/^#+/, '');
+    const clean = val.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
     if (clean && !tags.includes(clean)) {
       setTags([...tags, clean]);
       setTagInput('');
-      setErrorMsg('');
+      setTagError('');
+    } else {
+      setTagInput('');
     }
   };
 
@@ -164,7 +167,6 @@ export const Composer: React.FC<ComposerProps> = ({ onClose, onSuccess }) => {
     } catch (err) { setIsPublishing(false); }
   };
 
-  // Grey consistent theme instead of dark blue/black perception
   const overlayBtnClass = "w-11 h-11 bg-slate-800/80 backdrop-blur-lg text-white border border-white/10 rounded-2xl flex items-center justify-center shadow-xl transition-all active:scale-95 hover:bg-slate-700";
 
   return (
@@ -268,7 +270,6 @@ export const Composer: React.FC<ComposerProps> = ({ onClose, onSuccess }) => {
                   </div>
               </div>
 
-              {/* Tags Area - Tight UI */}
               <div className="space-y-3 pt-4 border-t border-black/5 dark:border-white/5">
                 <div className="relative">
                   <input 
@@ -279,7 +280,12 @@ export const Composer: React.FC<ComposerProps> = ({ onClose, onSuccess }) => {
                     placeholder="search or add tags..."
                     className="w-full bg-black/5 dark:bg-white/5 rounded-xl px-4 py-3 font-bold text-xs outline-none focus:ring-1 focus:ring-purple-500 border border-black/5 dark:text-white"
                   />
-                  {tagInput.trim() && (
+                  {tagError && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[8px] font-black text-rose-500 uppercase bg-rose-500/10 px-1.5 py-0.5 rounded animate-in fade-in zoom-in duration-200 pointer-events-none">
+                      {tagError}
+                    </span>
+                  )}
+                  {tagInput.trim() && !tagError && (
                     <div className="absolute top-full left-0 right-0 mt-1 bg-app-light dark:bg-app-darkSurface rounded-xl shadow-2xl z-50 border border-black/10 dark:border-white/10 overflow-hidden">
                       {tagSuggestions.filter(s => s.name.includes(tagInput.toLowerCase())).slice(0, 4).map(s => (
                         <button 
@@ -301,7 +307,6 @@ export const Composer: React.FC<ComposerProps> = ({ onClose, onSuccess }) => {
                   )}
                 </div>
                 
-                {/* Selected Tags - Tighter borders/padding/text to prevent jumpy layout and overflow */}
                 <div className="min-h-[36px] flex flex-wrap gap-1.5">
                   {tags.length > 0 ? tags.map(t => (
                     <span key={t} className="px-1.5 py-0.5 bg-purple-600/10 text-purple-600 dark:text-purple-400 border border-purple-500/5 text-[7px] font-black uppercase rounded-lg flex items-center gap-1 shadow-sm break-all max-w-full">

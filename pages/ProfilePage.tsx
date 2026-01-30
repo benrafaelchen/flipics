@@ -60,10 +60,8 @@ export const ProfilePage: React.FC = () => {
     fetchProfile();
   }, [username]);
 
-  // Fix: Removed incorrect setUsernameStatus call and simplified availability check logic
   useEffect(() => {
     if (isEditing && editForm.username.length >= 3) {
-      // If it's the own current username, it's available
       if (editForm.username === profileData?.user.username) {
         setUsernameStatus('available');
       } else {
@@ -219,7 +217,7 @@ export const ProfilePage: React.FC = () => {
 
       {isEditing && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/70 dark:bg-black/90 backdrop-blur-2xl transition-colors duration-400">
-          <div className="bg-app-light dark:bg-app-darkSurface w-full max-md rounded-[3.5rem] p-10 md:p-12 space-y-6 shadow-2xl border border-black/5 dark:border-white/10 animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto no-scrollbar transition-colors">
+          <div className="bg-app-light dark:bg-app-darkSurface w-full max-w-[400px] rounded-[3.5rem] p-10 md:p-12 space-y-6 shadow-2xl border border-black/5 dark:border-white/10 animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto no-scrollbar transition-colors">
             <div className="text-center">
               <h2 className="text-3xl font-extrabold font-jakarta text-slate-900 dark:text-white uppercase tracking-tight">Edit Profile</h2>
             </div>
@@ -278,7 +276,7 @@ export const ProfilePage: React.FC = () => {
       {/* Social List Modal (Followers/Following) */}
       {socialModal && (
         <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md animate-in fade-in duration-300">
-           <div className="bg-app-light dark:bg-app-darkSurface w-full max-sm rounded-[2.5rem] p-8 space-y-6 border border-black/10 dark:border-white/10 shadow-2xl animate-in zoom-in-95 duration-300 flex flex-col max-h-[80vh]">
+           <div className="bg-app-light dark:bg-app-darkSurface w-full max-w-[400px] rounded-[2.5rem] p-8 space-y-6 border border-black/10 dark:border-white/10 shadow-2xl animate-in zoom-in-95 duration-300 flex flex-col max-h-[80vh]">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-extrabold font-jakarta text-slate-900 dark:text-white uppercase tracking-tight">{socialModal.type}</h3>
                 <button onClick={() => setSocialModal(null)} className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/5 flex items-center justify-center text-slate-500">×</button>
